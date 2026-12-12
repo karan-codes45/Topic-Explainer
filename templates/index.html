@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Topic Explainer — Learn anything, step by step</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"> <span class="brand-mark">T</span> Topic Explainer</a>
+    <span class="top-note">Your personal AI learning companion</span>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">LEARN WITHOUT THE OVERWHELM</p>
+      <h1>Understand any topic.<br><span>One step at a time.</span></h1>
+      <p class="hero-copy">Create a structured learning roadmap and build your understanding from the fundamentals.</p>
+    </section>
+
+    <section class="generator card">
+      <form method="POST" id="topic-form">
+        <label for="topic">What do you want to learn?</label>
+        <div class="topic-row">
+          <input id="topic" name="topic" maxlength="120" required
+                 placeholder="e.g. Python, Machine Learning, SQL..."
+                 value="{{ topic }}">
+          <button type="submit" id="generate-btn">Create roadmap <span>→</span></button>
+        </div>
+        <div class="form-bottom">
+          <div>
+            <label for="level" class="small-label">Your current level</label>
+            <select id="level" name="level">
+              <option {% if level == 'Beginner' %}selected{% endif %}>Beginner</option>
+              <option {% if level == 'Intermediate' %}selected{% endif %}>Intermediate</option>
+              <option {% if level == 'Advanced' %}selected{% endif %}>Advanced</option>
+            </select>
+          </div>
+          <p>Examples: Data Science · Biology · Economics · JavaScript</p>
+        </div>
+      </form>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% if roadmap %}
+    <section class="result card">
+      <div class="result-heading">
+        <div>
+          <p class="eyebrow">YOUR PERSONALIZED ROADMAP</p>
+          <h2>{{ topic }}</h2>
+          <span class="level-pill">{{ level }} level</span>
+        </div>
+        <button class="secondary-btn" type="button" id="copy-btn">Copy roadmap</button>
+      </div>
+      <article id="roadmap-content" class="markdown-content" data-markdown="{{ roadmap | e }}"></article>
+    </section>
+    {% endif %}
+
+
+{% if roadmap %}
+<div class="download-section">
+    <form action="{{ url_for('download_pdf') }}" method="POST">
+        <input type="hidden" name="topic" value="{{ topic }}">
+        <input type="hidden" name="roadmap" value="{{ roadmap }}">
+
+        <button type="submit" class="download-btn">
+            <i class="fas fa-file-pdf"></i>
+            Download Response as PDF
+        </button>
+    </form>
+</div>
+{% endif %}
+
+    
+    <section class="how">
+      <h2>How it works</h2>
+      <div class="steps">
+        <div class="step card"><span>01</span><h3>Choose a topic</h3><p>Enter anything you want to understand.</p></div>
+        <div class="step card"><span>02</span><h3>Get your roadmap</h3><p>AI organizes the subject into manageable modules.</p></div>
+        <div class="step card"><span>03</span><h3>Learn by doing</h3><p>Next, explore lessons, examples and quizzes.</p></div>
+      </div>
+    </section>
+  </main>
+  <footer>Topic Explainer · Built for curious learners</footer>
+</body>
+</html>
